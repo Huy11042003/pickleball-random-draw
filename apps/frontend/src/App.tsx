@@ -167,13 +167,75 @@ export default function App() {
     {selected&&<section className="summary"><b>{selected.name}</b><span>{selected.region}</span><span>{selected.category}</span><span>Giới hạn: {selected.maxPairRating}</span></section>}
 
     {eventId&&<>
-      <section className="wheels">
-        <Wheel title="VÒNG QUAY TRÌNH A" players={remainingA} spinning={spinning} winner={current?.participantA}/>
-        <div className="plus">+</div>
-        <Wheel title="VÒNG QUAY TRÌNH B" players={remainingB} spinning={spinning} winner={current?.participantB}/>
+      <section className="draw-layout">
+
+        <PlayerList
+          title="NHÓM A"
+          players={players.filter(p=>p.seedGroup==='A')}
+        />
+
+        <section className="center-panel">
+
+          <section className="wheels">
+            <Wheel
+              title="VÒNG QUAY TRÌNH A"
+              players={remainingA}
+              spinning={spinning}
+              winner={current?.participantA}
+            />
+
+            <div className="plus">+</div>
+
+            <Wheel
+              title="VÒNG QUAY TRÌNH B"
+              players={remainingB}
+              spinning={spinning}
+              winner={current?.participantB}
+            />
+          </section>
+
+          <div className="actions">
+            <button
+              className="draw"
+              disabled={spinning||!remainingA.length}
+              onClick={draw}
+            >
+              {spinning
+                ? 'ĐANG QUAY...'
+                : 'QUAY CẶP TIẾP THEO'}
+            </button>
+          </div>
+
+          {current && (
+            <section className="winner">
+              <h2>Cặp số {current.sequence}</h2>
+
+              <div>
+                {current.participantA.fullName}
+                <small> ({current.participantA.rating})</small>
+              </div>
+
+              <strong>&</strong>
+
+              <div>
+                {current.participantB.fullName}
+                <small> ({current.participantB.rating})</small>
+              </div>
+
+              <p>
+                Tổng trình: <b>{current.totalRating}</b>
+              </p>
+            </section>
+          )}
+
+        </section>
+
+        <PlayerList
+          title="NHÓM B"
+          players={players.filter(p=>p.seedGroup==='B')}
+        />
+
       </section>
-      <div className="actions"><button className="draw" disabled={spinning||!remainingA.length} onClick={draw}>{spinning?'ĐANG QUAY...':'QUAY CẶP TIẾP THEO'}</button></div>
-      {current&&<section className="winner"><h2>Cặp số {current.sequence}</h2><div>{current.participantA.fullName} <small>({current.participantA.rating})</small></div><strong>&</strong><div>{current.participantB.fullName} <small>({current.participantB.rating})</small></div><p>Tổng trình: <b>{current.totalRating}</b></p></section>}
       <section className="results"><h2>Kết quả ghép cặp ({pairs.length})</h2><table><thead><tr><th>#</th><th>Trình A</th><th>Điểm</th><th>Trình B</th><th>Điểm</th><th>Tổng</th></tr></thead><tbody>{pairs.map(p=><tr key={p.id}><td>{p.sequence}</td><td>{p.participantA.fullName}</td><td>{p.participantA.rating}</td><td>{p.participantB.fullName}</td><td>{p.participantB.rating}</td><td>{p.totalRating}</td></tr>)}</tbody></table></section>
     </>}
   </main>
@@ -181,4 +243,24 @@ export default function App() {
 
 function Wheel({title,players,spinning,winner}:{title:string;players:Player[];spinning:boolean;winner?:Player}){
   return <div className="wheel-card"><h3>{title}</h3><div className={`wheel ${spinning?'spin':''}`}><div>{winner&&!spinning?winner.fullName:spinning?'?':players.length}</div><small>{winner&&!spinning?`Điểm trình ${winner.rating}`:'VĐV còn lại'}</small></div></div>
+}
+
+function PlayerList({title,players}:{title:string;players:Player[]}){
+  return <aside className="player-list">
+    <div className="player-list-header">
+      <h3>{title}</h3>
+      <span>{players.length} VĐV</span>
+    </div>
+    <div className="player-list-body">
+      {players.length===0&&<p className="player-list-empty">Chưa có dữ liệu</p>}
+      {players.map((player,index)=><div className={`player-row ${player.drawn?'drawn':''}`} key={player.id}>
+        <span className="player-index">{index+1}</span>
+        <div className="player-info">
+          <strong>{player.fullName}</strong>
+          <small>{player.code}</small>
+        </div>
+        <span className="player-rating">{player.rating}</span>
+      </div>)}
+    </div>
+  </aside>
 }
