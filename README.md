@@ -23,6 +23,83 @@ Dòng đầu tiên là tiêu đề. Các cột được hỗ trợ:
 
 Tên cột không dấu `Ma VDV`, `Ho ten`, `So dien thoai`, `Diem trinh` cũng được hỗ trợ.
 
+## Tạo database PostgreSQL
+
+Dự án sử dụng PostgreSQL. Nếu chạy bằng Docker Compose, database sẽ được tạo tự động theo cấu hình sau:
+
+```yaml
+environment:
+  POSTGRES_DB: pickleball_random_draw
+  POSTGRES_USER: postgres
+  POSTGRES_PASSWORD: postgres
+```
+
+Nếu chạy PostgreSQL thủ công, tạo database bằng các lệnh sau:
+
+### Đăng nhập PostgreSQL
+
+```bash
+psql -U postgres
+```
+
+### Tạo database
+
+```sql
+CREATE DATABASE pickleball_random_draw;
+```
+
+Thoát PostgreSQL:
+
+```sql
+\q
+```
+
+### Cấu hình backend
+
+Tạo file:
+
+```text
+apps/backend/.env
+```
+
+với nội dung:
+
+```env
+PORT=3000
+
+DB_HOST=localhost
+DB_PORT=5432
+DB_DATABASE=pickleball_random_draw
+DB_USERNAME=postgres
+DB_PASSWORD=postgres
+```
+
+### Kiểm tra kết nối
+
+```bash
+psql \
+  -h localhost \
+  -p 5432 \
+  -U postgres \
+  -d pickleball_random_draw
+```
+
+### Tạo nhanh bằng Terminal
+
+```bash
+createdb -U postgres pickleball_random_draw
+```
+
+### Xóa và tạo lại database
+
+```bash
+dropdb -U postgres pickleball_random_draw
+createdb -U postgres pickleball_random_draw
+```
+
+> Nếu backend đang cấu hình TypeORM với `synchronize: true`, các bảng sẽ được tạo tự động khi khởi động lần đầu.
+
+
 ## Chạy local
 
 ```bash
